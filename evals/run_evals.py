@@ -295,11 +295,17 @@ def test_outputs_mermaid_and_large_splitting() -> None:
                 m_errs = validate_mermaid_blocks(txt)
                 assert not m_errs, f"Mermaid errors in {md} ({runner_name}): {m_errs}"
 
-            # Check large diagram split by top-level resource
+            # Check large diagram split by top-level resource and Access Level recorded in docs
             h_txt = (atlas_dir / "hierarchy.md").read_text(encoding="utf-8")
             assert "## Resource: `catalog`" in h_txt and "## Resource: `accounts`" in h_txt and "## Resource: `invoices`" in h_txt, "Large hierarchy not split by resource"
             dep_txt = (atlas_dir / "dependencies.md").read_text(encoding="utf-8")
             assert "inferred" in dep_txt.lower(), "Inferred dependencies must be explicitly labeled"
+            readme_txt = (atlas_dir / "README.md").read_text(encoding="utf-8")
+            res_txt = (atlas_dir / "resources.md").read_text(encoding="utf-8")
+            assert "## Access Level Breakdown" in readme_txt
+            assert "Access Level" in catalog_txt and "Role-Restricted (ADMIN)" in catalog_txt
+            assert "Access Level" in res_txt and "Role-Restricted (ADMIN)" in res_txt
+            assert "**Access Level:** Role-Restricted (ADMIN)" in ref_txt
 
     print("[PASS] All 9 outputs, CSV/catalog/reference parity, Mermaid validation, and resource splitting verified")
 

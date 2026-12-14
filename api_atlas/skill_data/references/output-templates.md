@@ -4,13 +4,13 @@ All generated outputs live in `<project>/api-atlas/`:
 
 | File | Concept | Purpose |
 | --- | --- | --- |
-| `README.md` | Summary | Coverage totals, pass rates, failures, retests, source mismatches, links |
+| `README.md` | Summary | Coverage totals, access level breakdown, pass rates, failures, retests, source mismatches, links |
 | `hierarchy.md` | API Hierarchy | Mermaid `flowchart TD` parent-child path tree |
 | `endpoint-map.md` | API Endpoint Map | Mermaid `flowchart LR` colored by `test_status` |
 | `dependencies.md` | API Dependency Graph | Mermaid dependency graph (`requires` vs `inferred`) + topological order |
-| `catalog.md` | API Catalog | Table of every endpoint with purpose, auth, owner, source, status |
-| `resources.md` | API Resource Model | Mermaid `erDiagram` + grouped resource tables |
-| `reference.md` | API Documentation | Parameters, request/response examples, errors, auth, tracked cases |
+| `catalog.md` | API Catalog | Table of every endpoint with purpose, access level, auth, owner, source, status |
+| `resources.md` | API Resource Model | Mermaid `erDiagram` + grouped resource tables with access level |
+| `reference.md` | API Documentation | Parameters, request/response examples, errors, access level, auth, tracked cases |
 | `endpoints.csv` | Endpoint Tracker | One row per method + normalized path |
 | `test-cases.csv` | Test Case Tracker | One row per test case linked by `api_id` |
 

@@ -126,6 +126,36 @@ def _detect_auth_from_snippet(snippet: str, default_auth: str = "unknown") -> st
     return default_auth
 
 
+def _extract_roles_from_snippet(snippet: str) -> list[str]:
+    roles: list[str] = []
+    patterns = [
+        r"(?:requireRole|require_role|roles_required|rolesAllowed|RolesAllowed|Secured)\s*\(([^)]+)\)",
+        r"@Roles\s*\(([^)]+)\)",
+        r"(?:hasRole|hasAnyRole|hasAuthority|hasAnyAuthority)\s*\(([^)]+)\)",
+    ]
+    for pat in patterns:
+        for m in re.finditer(pat, snippet, re.IGNORECASE):
+            for qm in re.finditer(r"['\"]([^'\"]+)['\"]", m.group(1)):
+                val = qm.group(1).strip()
+                if val and val not in roles:
+                    roles.append(val)
+    low = snippet.lower()
+    if not roles and any(k in low for k in ("isadmin", "is_admin", "isadminuser", "admin_required", "requireadmin")):
+        roles.append("admin")
+    return roles
+
+
+def _format_access_level(auth: str, roles: list[str] | None = None) -> str:
+    if auth == "none":
+        return "Public"
+    if auth == "token":
+        return "Authenticated"
+    if auth == "role":
+        clean_roles = [r for r in (roles or []) if r]
+        return f"Role-Restricted ({', '.join(clean_roles)})" if clean_roles else "Role-Restricted"
+    return "Unknown"
+
+
 def _strip_js_comments(text: str) -> str:
     # Preserve line count for accurate line numbers
     def repl_block(m: re.Match[str]) -> str:
@@ -529,6 +559,7 @@ def _discover_js_ts(root: Path, files: list[Path]) -> list[dict[str, Any]]:
                     "method": r["method"],
                     "path": full_path,
                     "auth": eff_auth,
+                    "access_roles": _extract_roles_from_snippet(r["snippet"]),
                     "source": f"{r['rel']}:{r['line']}",
                     "source_type": "code",
                     "framework": r["framework"],
@@ -827,6 +858,7 @@ def _discover_python(root: Path, files: list[Path]) -> list[dict[str, Any]]:
                 "method": r["method"],
                 "path": full_path,
                 "auth": eff_auth,
+                "access_roles": _extract_roles_from_snippet(r["snippet"]),
                 "source": f"{r['rel']}:{r['line']}",
                 "source_type": "code",
                 "framework": r["framework"],
@@ -888,6 +920,7 @@ def _discover_spring_and_go(root: Path, files: list[Path]) -> list[dict[str, Any
                     "method": method,
                     "path": full_path,
                     "auth": _detect_auth_from_snippet(snippet, class_auth),
+                    "access_roles": _extract_roles_from_snippet(snippet),
                     "source": f"{rel}:{ln}",
                     "source_type": "code",
                     "framework": "spring",
@@ -1409,8 +1442,9 @@ def discover_project(project_dir: Path) -> dict[str, Any]:
         sources_present = ordered_types
         all_sources = [it["source"] for st in ordered_types for it in by_source_type[st]]
 
-        # Enrich summary, owner, params, examples, auth from secondary sources if primary is missing them
+        # Enrich summary, owner, params, examples, auth, access_roles from secondary sources if primary is missing them
         auth = primary["auth"]
+        access_roles = list(primary.get("access_roles") or [])
         summary = primary.get("summary", "")
         owner = primary.get("owner", "")
         req_ex = primary.get("request_example")
@@ -1425,6 +1459,8 @@ def discover_project(project_dir: Path) -> dict[str, Any]:
             sec = by_source_type[st][0]
             if auth == "unknown" and sec["auth"] != "unknown":
                 auth = sec["auth"]
+            if not access_roles and sec.get("access_roles"):
+                access_roles = list(sec["access_roles"])
             if not summary and sec.get("summary"):
                 summary = sec["summary"]
             if not owner and sec.get("owner"):
@@ -1488,6 +1524,8 @@ def discover_project(project_dir: Path) -> dict[str, Any]:
             "method": method,
             "path": npath,
             "auth": auth,
+            "access_level": _format_access_level(auth, access_roles),
+            "access_roles": access_roles,
             "source": primary["source"],
             "all_sources": all_sources,
             "sources_present": sources_present,

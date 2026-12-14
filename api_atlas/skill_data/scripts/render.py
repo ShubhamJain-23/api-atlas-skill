@@ -67,6 +67,17 @@ def _default_purpose(ep: dict[str, Any]) -> str:
     return verbs.get(method, f"{method} {path}")
 
 
+def _format_access_level(auth: str, roles: list[str] | None = None) -> str:
+    if auth == "none":
+        return "Public"
+    if auth == "token":
+        return "Authenticated"
+    if auth == "role":
+        clean_roles = [str(r) for r in (roles or []) if r]
+        return f"Role-Restricted ({', '.join(clean_roles)})" if clean_roles else "Role-Restricted"
+    return "Unknown"
+
+
 def _merge_context(
     endpoints_csv_rows: list[dict[str, str]],
     cases_csv_rows: list[dict[str, str]],
@@ -83,11 +94,16 @@ def _merge_context(
         inv = inv_by_id.get(aid, {})
         deps = parse_depends_on(row.get("depends_on", ""))
         inferred_set = set(inv.get("inferred_depends_on") or [])
+        auth_val = row.get("auth") or "unknown"
+        roles = inv.get("access_roles") or []
+        access_level = inv.get("access_level") or _format_access_level(auth_val, roles)
         ep_obj = {
             **row,
             "depth": int(row.get("depth") or 1),
             "depends_list": deps,
             "inferred_set": inferred_set,
+            "access_level": access_level,
+            "access_roles": roles,
             "summary": inv.get("summary") or _default_purpose(row),
             "owner": inv.get("owner") or row.get("resource") or "core",
             "params": inv.get("params") or [],
@@ -139,6 +155,22 @@ def _render_readme(
     ]
     for st in ("Passed", "Partial", "Failed", "Needs retest", "Blocked", "Not tested", "Removed"):
         lines.append(f"| {st} | {status_counts.get(st, 0)} |")
+
+    access_counts = {k: 0 for k in ("none", "token", "role", "unknown")}
+    for e in active:
+        ak = e.get("auth") or "unknown"
+        access_counts[ak if ak in access_counts else "unknown"] += 1
+    lines.extend([
+        "",
+        "## Access Level Breakdown",
+        "",
+        "| Access Level | Auth | Active Endpoints |",
+        "| --- | --- | ---: |",
+        f"| Public | `none` | {access_counts['none']} |",
+        f"| Authenticated | `token` | {access_counts['token']} |",
+        f"| Role-Restricted | `role` | {access_counts['role']} |",
+        f"| Unknown | `unknown` | {access_counts['unknown']} |",
+    ])
 
     lines.extend([
         "",
@@ -421,8 +453,8 @@ def _render_catalog(endpoints: list[dict[str, Any]]) -> str:
     lines = [
         "# API Catalog",
         "",
-        "| API ID | Method | Path | Resource | Purpose | Auth | Owner | Depends On | Source | Test Status | Mismatches |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| API ID | Method | Path | Resource | Purpose | Access Level | Auth | Owner | Depends On | Source | Test Status | Mismatches |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for e in endpoints:
         deps_txt = "; ".join(
@@ -433,7 +465,7 @@ def _render_catalog(endpoints: list[dict[str, Any]]) -> str:
         owner = str(e["owner"]).replace("|", "\\|") or "-"
         lines.append(
             f"| `{e['api_id']}` | {e['method']} | `{e['path']}` | {e['resource']} | {purpose} | "
-            f"{e['auth']} | {owner} | {deps_txt} | `{e['source']}` | {e['test_status']} | {mm} |"
+            f"{e['access_level']} | {e['auth']} | {owner} | {deps_txt} | `{e['source']}` | {e['test_status']} | {mm} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -522,12 +554,12 @@ def _render_resources(endpoints: list[dict[str, Any]], split_threshold: int) -> 
         lines.extend([
             f"## Resource: `{rname}`",
             "",
-            "| API ID | Depth | Parent Path | Auth | Test Status | Source |",
-            "| --- | ---: | --- | --- | --- | --- |",
+            "| API ID | Depth | Parent Path | Access Level | Auth | Test Status | Source |",
+            "| --- | ---: | --- | --- | --- | --- | --- |",
         ])
         for e in by_res[rname]:
             lines.append(
-                f"| `{e['api_id']}` | {e['depth']} | `{e['parent_path']}` | {e['auth']} | {e['test_status']} | `{e['source']}` |"
+                f"| `{e['api_id']}` | {e['depth']} | `{e['parent_path']}` | {e['access_level']} | {e['auth']} | {e['test_status']} | `{e['source']}` |"
             )
         lines.append("")
 
@@ -553,6 +585,7 @@ def _render_reference(endpoints: list[dict[str, Any]]) -> str:
                 f"### `{e['api_id']}`",
                 "",
                 f"- **Purpose:** {e['summary']}",
+                f"- **Access Level:** {e['access_level']}",
                 f"- **Auth:** `{e['auth']}`",
                 f"- **Status:** `{e['test_status']}`",
                 f"- **Source:** `{e['source']}`",
