@@ -1,0 +1,36 @@
+{
+  "info": {
+    "name": "Inventory Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Get Item",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer" },
+            "url": {
+              "raw": "{{baseUrl}}/v1/items/:id",
+              "path": ["v1", "items", ":id"]
+            }
+          }
+        },
+        {
+          "name": "Archive Item (Collection Only)",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer" },
+            "url": "{{baseUrl}}/v1/items/{{item_id}}/archive",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"retired\",\"token\":\"postman_secret_123456\"}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

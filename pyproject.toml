@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-atlas"
+version = "1.0.0"
+description = "Discover every REST API endpoint in a codebase, generate Markdown and Mermaid docs, and track or run tests in CSV while preserving test history."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Testing",
+]
+keywords = [
+  "claude",
+  "skill",
+  "agent-skill",
+  "antigravity",
+  "api",
+  "openapi",
+  "mermaid",
+  "testing",
+]
+dependencies = []
+
+[project.scripts]
+api-atlas = "api_atlas.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["api_atlas*"]
+
+[tool.setuptools.package-data]
+api_atlas = [
+  "skill_data/*",
+  "skill_data/scripts/*",
+  "skill_data/references/*",
+  "skill_data/assets/*",
+]

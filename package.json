@@ -1,0 +1,39 @@
+{
+  "name": "api-atlas",
+  "version": "1.0.0",
+  "description": "Discover every REST API endpoint in a codebase, generate Markdown and Mermaid docs, and track or run tests in CSV while preserving test history.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "api-atlas": "./bin/api-atlas.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/api-atlas/",
+    "README.md",
+    "CHANGELOG.md",
+    "INSTALL_FOR_AGENTS.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "claude",
+    "claude-skill",
+    "agent-skill",
+    "antigravity",
+    "api",
+    "openapi",
+    "swagger",
+    "postman",
+    "har",
+    "mermaid",
+    "api-testing",
+    "documentation"
+  ],
+  "scripts": {
+    "test": "node --version"
+  }
+}

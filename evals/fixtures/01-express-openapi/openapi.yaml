@@ -1,0 +1,59 @@
+openapi: "3.0.3"
+info:
+  title: Sample Users API
+  version: "1.0.0"
+paths:
+  /api/auth/login:
+    post:
+      summary: Authenticate user and issue JWT
+      tags:
+        - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              email: user@example.com
+              password: secret_fixture_password_do_not_leak
+      responses:
+        "200":
+          description: Token issued
+  /api/users:
+    post:
+      summary: Create a new user
+      tags:
+        - users
+      security: []
+      responses:
+        "201":
+          description: Created
+  /api/users/{userId}:
+    get:
+      summary: Fetch user profile by ID
+      tags:
+        - users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User object
+  /api/legacy/ping:
+    get:
+      summary: Legacy health endpoint missing from code
+      tags:
+        - health
+      responses:
+        "200":
+          description: pong
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

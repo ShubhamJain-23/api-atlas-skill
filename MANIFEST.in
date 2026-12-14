@@ -1,0 +1,3 @@
+include VERSION README.md CHANGELOG.md INSTALL_FOR_AGENTS.md LICENSE
+recursive-include api_atlas/skill_data *
+global-exclude __pycache__ *.py[cod]
