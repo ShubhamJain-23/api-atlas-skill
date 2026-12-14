@@ -67,11 +67,11 @@ def test_version_manifests_and_skill_archive() -> None:
     assert not errs, f"Consistency drift: {errs}"
 
     pyproj = tomllib.loads((ROOT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproj["project"]["name"] == "api-atlas"
+    assert pyproj["project"]["name"] == "api-atlas-skill"
     assert pyproj["project"]["scripts"]["api-atlas"] == "api_atlas.cli:main"
 
     pkg_json = json.loads((ROOT_DIR / "package.json").read_text(encoding="utf-8"))
-    assert pkg_json["name"] == "api-atlas"
+    assert pkg_json["name"] == "api-atlas-skill"
     assert pkg_json["bin"]["api-atlas"] == "./bin/api-atlas.js"
 
     skill_zip = ROOT_DIR / "api-atlas.skill"
@@ -454,7 +454,7 @@ def test_npm_and_pip_installers() -> None:
             text=True,
         )
         assert pack_proc.returncode == 0, f"npm pack failed: {pack_proc.stderr}"
-        tarballs = list(pack_dir.glob("api-atlas-*.tgz"))
+        tarballs = list(pack_dir.glob("api-atlas-skill-*.tgz"))
         assert len(tarballs) == 1, f"Expected 1 tarball, got {tarballs}"
 
         install_prefix = tdir / "npm-prefix"
@@ -465,7 +465,7 @@ def test_npm_and_pip_installers() -> None:
             text=True,
         )
         assert inst_proc.returncode == 0, f"npm install from tarball failed: {inst_proc.stderr}\n{inst_proc.stdout}"
-        installed_bin = install_prefix / "node_modules" / "api-atlas" / "bin" / "api-atlas.js"
+        installed_bin = install_prefix / "node_modules" / "api-atlas-skill" / "bin" / "api-atlas.js"
         assert installed_bin.is_file(), "Installed npm bin missing"
         ver_proc = subprocess.run(["node", str(installed_bin), "--version"], capture_output=True, text=True)
         assert ver_proc.returncode == 0 and "1.0.0" in ver_proc.stdout

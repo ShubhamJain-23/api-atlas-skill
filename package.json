@@ -1,11 +1,13 @@
 {
-  "name": "api-atlas",
+  "name": "api-atlas-skill",
   "version": "1.0.0",
   "description": "Discover every REST API endpoint in a codebase, generate Markdown and Mermaid docs, and track or run tests in CSV while preserving test history.",
   "type": "module",
   "license": "MIT",
+  "repository": "https://github.com/ShubhamJain-23/api-atlas-skill",
   "bin": {
-    "api-atlas": "./bin/api-atlas.js"
+    "api-atlas": "./bin/api-atlas.js",
+    "api-atlas-skill": "./bin/api-atlas.js"
   },
   "files": [
     "bin/",

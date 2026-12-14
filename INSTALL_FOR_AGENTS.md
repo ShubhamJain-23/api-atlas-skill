@@ -5,14 +5,14 @@
 ## Option 1 — Install via `npm`
 
 ```bash
-npm install -g api-atlas
+npm install -g api-atlas-skill
 api-atlas install --agent all
 ```
 
 ## Option 2 — Install via `pip`
 
 ```bash
-pip install api-atlas
+pip install api-atlas-skill
 api-atlas install --agent all
 ```
 

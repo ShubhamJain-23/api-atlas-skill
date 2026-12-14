@@ -12,9 +12,9 @@ Installable as **both** an AI coding agent skill (`Claude Code`, `Antigravity`, 
 
 ```bash
 # Global install from npm or local folder
-npm install -g api-atlas
+npm install -g api-atlas-skill
 # or from a local checkout:
-npm install -g ./api-atlas
+npm install -g ./api-atlas-skill
 
 # Install the skill into your coding agent (auto-detects installed agents, or choose explicitly)
 api-atlas install --agent claude
@@ -23,18 +23,18 @@ api-atlas install --agent all
 api-atlas install --local --agent agents   # project-local .agents/skills/api-atlas
 
 # Or run one-off without installing globally
-npx api-atlas install --agent claude
+npx api-atlas-skill install --agent claude
 ```
 
 ### Option 2 — Install via `pip` (Python 3.9+, zero external dependencies)
 
 ```bash
 # Install from PyPI or local folder
-pip install api-atlas
+pip install api-atlas-skill
 # or from a local checkout:
-pip install ./api-atlas
+pip install ./api-atlas-skill
 # or with pipx:
-pipx install ./api-atlas
+pipx install ./api-atlas-skill
 
 # Install the skill into your coding agent
 api-atlas install --agent claude
